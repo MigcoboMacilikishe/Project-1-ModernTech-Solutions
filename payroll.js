@@ -13,10 +13,6 @@ document.addEventListener("DOMContentLoaded", function () {
     })
     .catch((error) => {
       console.error("Failed to load data:", error);
-      const container = document.querySelector(".pay-container");
-      if (container) {
-        container.innerHTML = `<div class="text-center py-5"><i class="bi bi-exclamation-triangle text-danger" style="font-size:48px;"></i><h3 class="mt-3 text-danger">Data Load Error</h3><p class="text-muted">Failed to load payroll data.</p></div>`;
-      }
     });
 });
 
@@ -60,11 +56,9 @@ function initPayroll() {
     tbody.innerHTML = filtered.length ? filtered.map((p) => `
         <tr onclick="openPayslip(${p.employeeId})" style="cursor:pointer;">
           <td><div class="pay-slip-emp" style="margin:0;padding:0;border:none;"><div class="pay-slip-avatar" style="background:${p.color}">${getInitials(p.name)}</div><div><div class="pay-emp-name">${p.name}</div><div class="pay-emp-id">${p.id} · ${p.position}</div><span class="pay-dept-tag">${p.department}</span></div></div></td>
-          <td>${p.hoursWorked}h ${p.leaveDeductions ? `<span style="color:var(--text-muted)">(-${p.leaveDeductions}h leave)</span>` : ""}</td>
-          <td>${fmt(p.hourlyRate)}</td><td>${fmt(p.gross)}</td><td>- ${fmt(p.deductions)}</td><td class="pay-net-cell">${fmt(p.net)}</td>
-        </tr>`).join("") : `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);cursor:default;padding:20px;">No payslips found.</td></tr>`;
-    const footer = document.getElementById("tableFooter");
-    if (footer) footer.textContent = `Showing ${filtered.length} of ${payroll.length} payslips`;
+          <td>${p.hoursWorked}h</td><td>${fmt(p.hourlyRate)}</td><td>${fmt(p.gross)}</td><td>- ${fmt(p.deductions)}</td><td class="pay-net-cell">${fmt(p.net)}</td>
+        </tr>`).join("") : `<tr><td colspan="6" style="text-align:center;padding:20px;">No payslips found.</td></tr>`;
+    document.getElementById("tableFooter").textContent = `Showing ${filtered.length} of ${payroll.length} payslips`;
     document.getElementById("totalGross").textContent = fmt(payroll.reduce((s, p) => s + p.gross, 0));
     document.getElementById("totalCount").textContent = payroll.length;
   }
@@ -77,26 +71,68 @@ function initPayroll() {
     if (!modal || !body) return;
 
     body.innerHTML = `
-      <div id="payslip-print-area">
-        <div style="text-align:center; border-bottom:2px solid #272757; padding-bottom:10px; margin-bottom:15px;">
-          <h4 style="margin:0; color:#272757; font-weight:800;">ModernTech Solutions</h4>
-          <small style="color:#666;">OFFICIAL PAYSLIP - June 2026</small>
+      <div id="payslip-print-area" style="font-family: 'Inter', Arial, sans-serif; color:#1a1a1a; background:white; padding:20px;">
+        <!-- HEADER -->
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid #272757; padding-bottom:15px; margin-bottom:20px;">
+          <div>
+            <h2 style="margin:0; color:#272757; font-weight:900; letter-spacing:-0.5px;">ModernTech <span style="color:#6c5ce7;">Solutions</span></h2>
+            <div style="font-size:11px; color:#666; margin-top:3px;">123 Tech Street, Johannesburg, 2000 | www.moderntech.co.za | HR: hr@moderntech.co.za</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="background:#272757; color:white; padding:6px 12px; border-radius:6px; font-size:11px; font-weight:700; letter-spacing:1px;">OFFICIAL PAYSLIP</div>
+            <div style="font-size:12px; font-weight:600; margin-top:6px;">June 2026</div>
+          </div>
         </div>
-        <div class="pay-slip-emp"><div class="pay-slip-avatar" style="background:${p.color}">${getInitials(p.name)}</div>
-          <div><div style="font-weight:700;color:var(--text-dark)">${p.name}</div><div style="font-size:12px;color:var(--text-muted)">${p.position} · ${p.id} · ${p.department}</div><div style="font-size:12px;color:var(--text-muted)">${p.contact || ""}</div></div></div>
-        <div class="pay-row"><span>Hours worked</span><span>${p.hoursWorked}h</span></div>
-        <div class="pay-row"><span>Leave deductions</span><span>${p.leaveDeductions}h</span></div>
-        <div class="pay-row"><span>Hourly rate</span><span>${fmt(p.hourlyRate)}</span></div>
-        <div class="pay-row pay-row-calc"><span>Calc: ${fmt(p.finalSalary)} / (${p.hoursWorked} − ${p.leaveDeductions})</span><span></span></div>
-        <div class="pay-row"><span>Gross pay</span><span>${fmt(p.gross)}</span></div>
-        <div class="pay-row"><span>PAYE (18%)</span><span>- ${fmt(p.paye)}</span></div>
-        <div class="pay-row"><span>UIF (1%)</span><span>- ${fmt(p.uif)}</span></div>
-        <div class="pay-row"><span>Medical aid (22%)</span><span>- ${fmt(p.medical)}</span></div>
-        <div class="pay-row"><span>Pension (7.5%)</span><span>- ${fmt(p.pension)}</span></div>
-        <div class="pay-net-bar"><div><div style="font-size:12px;opacity:.8">Net pay</div><div style="font-size:20px;font-weight:700">${fmt(p.net)}</div></div></div>
+
+        <!-- EMPLOYEE INFO -->
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px; background:#f8f9ff; border:1px solid #e9e8ff; border-radius:10px; padding:15px; margin-bottom:20px;">
+          <div>
+            <div style="font-size:10px; color:#888; text-transform:uppercase; letter-spacing:1px; font-weight:700;">Employee Details</div>
+            <div style="font-size:14px; font-weight:700; margin-top:5px;">${p.name}</div>
+            <div style="font-size:12px; color:#555;">${p.id} | ${p.position}</div>
+            <div style="font-size:12px; color:#555;">${p.department} Dept</div>
+            <div style="font-size:11px; color:#777; margin-top:3px;">${p.contact || ''}</div>
+          </div>
+          <div>
+            <div style="font-size:10px; color:#888; text-transform:uppercase; letter-spacing:1px; font-weight:700;">Pay Period</div>
+            <div style="font-size:12px; margin-top:5px;"><strong>Period:</strong> 1 June - 30 June 2026</div>
+            <div style="font-size:12px;"><strong>Pay Date:</strong> 25 July 2026</div>
+            <div style="font-size:12px;"><strong>Hours:</strong> ${p.hoursWorked}h worked, ${p.leaveDeductions}h leave</div>
+            <div style="font-size:12px;"><strong>Rate:</strong> ${fmt(p.hourlyRate)} / hour</div>
+          </div>
+        </div>
+
+        <!-- TABLE -->
+        <table style="width:100%; border-collapse:collapse; font-size:13px; margin-bottom:20px;">
+          <thead>
+            <tr style="background:#272757; color:white;">
+              <th style="text-align:left; padding:10px 12px; border-radius:6px 0 0 0;">Description</th>
+              <th style="text-align:right; padding:10px 12px; border-radius:0 6px 0 0;">Amount (ZAR)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom:1px solid #eee;"><td style="padding:10px 12px;">Basic Salary (Gross)</td><td style="text-align:right; padding:10px 12px; font-weight:600;">${fmt(p.gross)}</td></tr>
+            <tr style="border-bottom:1px solid #eee; background:#fafafa;"><td style="padding:10px 12px;">PAYE Tax (18%)</td><td style="text-align:right; padding:10px 12px; color:#d63031;">- ${fmt(p.paye)}</td></tr>
+            <tr style="border-bottom:1px solid #eee;"><td style="padding:10px 12px;">UIF Contribution (1%)</td><td style="text-align:right; padding:10px 12px; color:#d63031;">- ${fmt(p.uif)}</td></tr>
+            <tr style="border-bottom:1px solid #eee; background:#fafafa;"><td style="padding:10px 12px;">Medical Aid (22%)</td><td style="text-align:right; padding:10px 12px; color:#d63031;">- ${fmt(p.medical)}</td></tr>
+            <tr style="border-bottom:2px solid #272757;"><td style="padding:10px 12px;">Pension Fund (7.5%)</td><td style="text-align:right; padding:10px 12px; color:#d63031;">- ${fmt(p.pension)}</td></tr>
+            <tr style="background:#272757; color:white;"><td style="padding:14px 12px; font-weight:800; font-size:14px; border-radius:0 0 0 6px;">NET PAY - EFT</td><td style="text-align:right; padding:14px 12px; font-weight:900; font-size:16px; border-radius:0 0 6px 0;">${fmt(p.net)}</td></tr>
+          </tbody>
+        </table>
+
+        <!-- FOOTER -->
+        <div style="display:flex; justify-content:space-between; margin-top:25px; padding-top:15px; border-top:1px dashed #ccc;">
+          <div>
+            <div style="font-size:10px; color:#999; text-transform:uppercase;">Authorized Signature</div>
+            <div style="margin-top:25px; border-top:1px solid #333; width:150px; padding-top:5px; font-size:12px; font-weight:600;">HR Manager</div>
+          </div>
+          <div style="text-align:right; font-size:10px; color:#888; line-height:1.5;">
+            This is a computer generated payslip.<br>No signature required.<br>Ref: ${p.id}/JUN26/${Date.now().toString().slice(-6)}<br>ModernTech Solutions (Pty) Ltd
+          </div>
+        </div>
       </div>
       <div style="display:flex; gap:10px; margin-top:15px;">
-        <button class="btn btn-primary w-75" onclick="exportPayslipPDF(${p.employeeId})"><i class="bi bi-download me-1"></i> Download PDF</button>
+        <button class="btn btn-primary w-75" onclick="exportPayslipPDF(${p.employeeId})" style="background:#272757; border:none;"><i class="bi bi-file-earmark-pdf-fill me-2"></i> Download Pro PDF</button>
         <button class="btn btn-outline-secondary w-25" onclick="closePayslip()">Close</button>
       </div>`;
     modal.classList.add("open");
@@ -107,26 +143,25 @@ function initPayroll() {
     const p = payroll.find(x => x.employeeId === employeeId);
     const element = document.getElementById('payslip-print-area');
     const opt = {
-      margin: 0.5,
-      filename: `Payslip_${p.id}_${p.name.replace(/\s+/g,'_')}_June2026.pdf`,
-      image: { type: 'jpeg', quality: 0.98 },
-      html2canvas: { scale: 2 },
-      jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+      margin: 0,
+      filename: `ModernTech_Payslip_${p.id}_${p.name.replace(/\s+/g,'_')}_June2026.pdf`,
+      image: { type: 'jpeg', quality: 0.99 },
+      html2canvas: { scale: 3, backgroundColor: '#ffffff' },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
     };
     html2pdf().set(opt).from(element).save();
-    showToast("Payslip PDF downloaded", "success");
+    showToast("Pro payslip downloaded", "success");
   };
 
   window.closePayslip = function () { document.getElementById("payslipModal")?.classList.remove("open"); };
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePayslip(); });
 
   window.exportCSV = function () {
-    if (!isHR) { showToast("Only HR staff can export payroll data.", "danger"); return; }
-    const rows = payroll.map((p) => ({ Employee: p.name, ID: p.id, Position: p.position, Department: p.department, "Hours Worked": p.hoursWorked, "Leave Deductions": p.leaveDeductions, "Hourly Rate": p.hourlyRate, "Gross Pay": p.gross, Deductions: p.deductions, "Net Pay": p.net }));
+    if (!isHR) { showToast("Only HR staff can export.", "danger"); return; }
+    const rows = payroll.map((p) => ({ Employee: p.name, ID: p.id, Department: p.department, "Net Pay": p.net }));
     const wb = XLSX.utils.book_new(); const ws1 = XLSX.utils.json_to_sheet(rows);
-    XLSX.utils.book_append_sheet(wb, ws1, "Payslip Register");
-    XLSX.writeFile(wb, `payroll_report_${new Date().toISOString().split("T")[0]}.xlsx`);
-    showToast(`Excel report exported.`, "success");
+    XLSX.utils.book_append_sheet(wb, ws1, "Payroll");
+    XLSX.writeFile(wb, `payroll_${new Date().toISOString().split("T")[0]}.xlsx`);
   };
 
   document.getElementById("searchInput")?.addEventListener("input", (e) => { query = e.target.value; renderTable(); });
