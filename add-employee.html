@@ -101,30 +101,83 @@
         </div>
 
         <div class="emp-card-wrap">
+          <!-- Step-by-step workflow guide -->
+          <div
+            class="emp-workflow-guide"
+            style="
+              margin-bottom: 24px;
+              padding: 16px;
+              background: var(--bg-secondary);
+              border-radius: 8px;
+              border-left: 4px solid var(--primary);
+            "
+          >
+            <h6
+              style="
+                margin: 0 0 8px 0;
+                color: var(--primary);
+                font-weight: 600;
+                display: flex;
+                align-items: center;
+                gap: 8px;
+              "
+            >
+              <i class="bi bi-info-circle"></i> Follow these steps to add an
+              employee:
+            </h6>
+            <ol
+              style="
+                margin: 0;
+                padding-left: 20px;
+                font-size: 13px;
+                color: var(--text-muted);
+              "
+            >
+              <li><strong>Step 1:</strong> Select a Department</li>
+              <li>
+                <strong>Step 2:</strong> Choose a Position (based on selected
+                department)
+              </li>
+              <li>
+                <strong>Step 3:</strong> Select a Salary Range (based on
+                position)
+              </li>
+              <li>
+                <strong>Step 4:</strong> Complete remaining employee details
+              </li>
+            </ol>
+          </div>
+
           <form id="employee-addForm" class="emp-form-grid">
-            <div class="emp-form-group">
-              <label for="employee-name"
-                >Full Name <span style="color: #e53935">*</span></label
+            <!-- STEP 1: DEPARTMENT SELECTION -->
+            <div class="emp-form-group emp-workflow-step" data-step="1">
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 8px;
+                  margin-bottom: 6px;
+                "
               >
-              <input
-                type="text"
-                id="employee-name"
-                required
-                placeholder="e.g. Bongiwe Dube"
-              />
-            </div>
-            <div class="emp-form-group">
-              <label for="employee-position"
-                >Position <span style="color: #e53935">*</span></label
-              >
-              <select id="employee-position" required>
-                <option value="">Select Position</option>
-              </select>
-            </div>
-            <div class="emp-form-group">
-              <label for="employee-department"
-                >Department <span style="color: #e53935">*</span></label
-              >
+                <span
+                  style="
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    width: 24px;
+                    height: 24px;
+                    background: var(--primary);
+                    color: white;
+                    border-radius: 50%;
+                    font-size: 12px;
+                    font-weight: bold;
+                  "
+                  >1</span
+                >
+                <label for="employee-department" style="margin: 0">
+                  Department <span style="color: #e53935">*</span>
+                </label>
+              </div>
               <select id="employee-department" required>
                 <option value="">Select Department</option>
                 <option>Development</option>
@@ -137,15 +190,104 @@
                 <option>Finance</option>
                 <option>Support</option>
               </select>
-            </div>
-            <div class="emp-form-group">
-              <label for="employee-salary"
-                >Monthly Salary (R) <span style="color: #e53935">*</span></label
+              <small
+                style="
+                  color: var(--text-muted);
+                  font-size: 11px;
+                  margin-top: 4px;
+                  display: block;
+                "
               >
+                <i class="bi bi-arrow-right-short"></i> Start here – selecting a
+                department will populate available positions
+              </small>
+            </div>
+
+            <!-- STEP 2: POSITION SELECTION -->
+            <div class="emp-form-group emp-workflow-step" data-step="2">
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 8px;
+                  margin-bottom: 6px;
+                "
+              >
+                <span
+                  style="
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    width: 24px;
+                    height: 24px;
+                    background: var(--text-muted);
+                    color: white;
+                    border-radius: 50%;
+                    font-size: 12px;
+                    font-weight: bold;
+                  "
+                  class="emp-step-badge"
+                  >2</span
+                >
+                <label for="employee-position" style="margin: 0">
+                  Position <span style="color: #e53935">*</span>
+                </label>
+              </div>
+              <select id="employee-position" required disabled>
+                <option value="">Select Position</option>
+              </select>
+              <small
+                style="
+                  color: var(--text-muted);
+                  font-size: 11px;
+                  margin-top: 4px;
+                  display: block;
+                "
+                class="emp-step-hint"
+              >
+                <i
+                  class="bi bi-lock-fill"
+                  style="font-size: 10px; margin-right: 2px"
+                ></i>
+                Select a department first
+              </small>
+            </div>
+
+            <!-- STEP 3: SALARY RANGE SELECTION -->
+            <div class="emp-form-group emp-workflow-step" data-step="3">
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 8px;
+                  margin-bottom: 6px;
+                "
+              >
+                <span
+                  style="
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    width: 24px;
+                    height: 24px;
+                    background: var(--text-muted);
+                    color: white;
+                    border-radius: 50%;
+                    font-size: 12px;
+                    font-weight: bold;
+                  "
+                  class="emp-step-badge"
+                  >3</span
+                >
+                <label for="employee-salary" style="margin: 0">
+                  Monthly Salary (R) <span style="color: #e53935">*</span>
+                </label>
+              </div>
               <input
                 type="number"
                 id="employee-salary"
                 required
+                disabled
                 min="5000"
                 max="500000"
                 step="1000"
@@ -156,14 +298,33 @@
                 style="
                   color: var(--text-muted);
                   font-size: 11px;
-                  margin-top: 2px;
+                  margin-top: 4px;
+                  display: block;
                 "
+                class="emp-step-hint"
               >
-                Use the dropdown below to select a salary range, or type
-                directly. Increments of R1,000.
+                <i
+                  class="bi bi-lock-fill"
+                  style="font-size: 10px; margin-right: 2px"
+                ></i>
+                Select a position first – use the dropdown to choose a salary
+                range, or type directly. Increments of R1,000.
               </small>
             </div>
-            <div class="emp-form-group">
+
+            <!-- STEP 4: BASIC INFO -->
+            <div class="emp-form-group emp-workflow-step" data-step="4">
+              <label for="employee-name"
+                >Full Name <span style="color: #e53935">*</span></label
+              >
+              <input
+                type="text"
+                id="employee-name"
+                required
+                placeholder="e.g. Bongiwe Dube"
+              />
+            </div>
+            <div class="emp-form-group emp-workflow-step" data-step="4">
               <label for="employee-contact"
                 >Email <span style="color: #e53935">*</span></label
               >
@@ -174,13 +335,16 @@
                 placeholder="name@moderntech.com"
               />
             </div>
-            <div class="emp-form-group">
+            <div class="emp-form-group emp-workflow-step" data-step="4">
               <label for="employee-startDate"
                 >Start Date <span style="color: #e53935">*</span></label
               >
               <input type="date" id="employee-startDate" required />
             </div>
-            <div class="emp-form-group emp-form-group--full">
+            <div
+              class="emp-form-group emp-form-group--full emp-workflow-step"
+              data-step="4"
+            >
               <label for="employee-history">Employment History</label>
               <textarea
                 id="employee-history"
